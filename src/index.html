@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' bcmedia: data:; media-src bcmedia:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>Backchat</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Left: list of opened backups -->
+    <aside id="sidebar">
+      <header class="side-head drag">
+        <h1>Backchat</h1>
+        <button id="btn-open" class="icon-btn no-drag" title="Open backup… (⌘O)">
+          <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        </button>
+      </header>
+      <div class="side-search">
+        <input id="recent-filter" type="search" placeholder="Search backups">
+      </div>
+      <ul id="recents"></ul>
+      <div id="recents-empty" class="muted small">Backups you open will appear here.</div>
+    </aside>
+
+    <!-- Middle: the conversation -->
+    <main id="main">
+      <section id="welcome">
+        <div class="welcome-inner">
+          <div class="welcome-logo">
+            <svg viewBox="0 0 64 64"><path d="M32 6C17.6 6 6 16.7 6 30c0 6.6 2.9 12.6 7.6 16.9L11 58l11.6-5.6c2.9 1 6.1 1.6 9.4 1.6 14.4 0 26-10.7 26-24S46.4 6 32 6z" fill="currentColor"/><path d="M22 27h20M22 35h13" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>
+          </div>
+          <h2>Backchat</h2>
+          <p>Browse exported WhatsApp chats like you're back in the app.</p>
+          <button id="btn-open-big" class="primary">Open a WhatsApp export…</button>
+          <p class="muted small">Pick the export folder (the one containing <code>_chat.txt</code>), or drop it onto this window.</p>
+        </div>
+      </section>
+
+      <section id="chat" hidden>
+        <header id="chat-head" class="drag">
+          <div id="chat-avatar" class="avatar"></div>
+          <div class="chat-title">
+            <div id="chat-name"></div>
+            <div id="chat-sub" class="muted small"></div>
+          </div>
+          <div class="head-actions no-drag">
+            <label class="me-pick" title="Whose messages appear on the right (green)">
+              <span class="muted small">I am</span>
+              <select id="me-select"></select>
+            </label>
+            <input id="date-jump" type="date" title="Jump to date">
+            <button id="btn-search" class="icon-btn" title="Search (⌘F)">
+              <svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 9.5 16a6.5 6.5 0 0 0 4.2-1.6l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+            </button>
+            <button id="btn-media" class="icon-btn" title="Media">
+              <svg viewBox="0 0 24 24"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5l3.5-4.5z"/></svg>
+            </button>
+            <button id="btn-info" class="icon-btn" title="Chat info">
+              <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+            </button>
+          </div>
+        </header>
+        <div id="scroller">
+          <div id="float-date" class="day-pill"></div>
+          <div id="list"></div>
+        </div>
+        <button id="btn-bottom" class="fab" title="Scroll to latest" hidden>
+          <svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg>
+        </button>
+      </section>
+    </main>
+
+    <!-- Right: search / media / info -->
+    <aside id="panel" hidden>
+      <header class="panel-head drag">
+        <button id="panel-close" class="icon-btn no-drag" title="Close">
+          <svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg>
+        </button>
+        <span id="panel-title"></span>
+      </header>
+      <div id="panel-search" class="panel-body">
+        <input id="search-input" type="search" placeholder="Search messages…">
+        <div id="search-meta" class="muted small"></div>
+        <ul id="search-results"></ul>
+      </div>
+      <div id="panel-media" class="panel-body">
+        <div id="media-grid"></div>
+      </div>
+      <div id="panel-info" class="panel-body"></div>
+    </aside>
+  </div>
+
+  <div id="lightbox" hidden>
+    <button class="lb-close icon-btn" title="Close (Esc)"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button>
+    <button class="lb-prev icon-btn" title="Previous (←)"><svg viewBox="0 0 24 24"><path d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg></button>
+    <button class="lb-next icon-btn" title="Next (→)"><svg viewBox="0 0 24 24"><path d="M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z"/></svg></button>
+    <div class="lb-stage"></div>
+    <div class="lb-caption"></div>
+  </div>
+
+  <div id="drop-hint" hidden><div>Drop the WhatsApp export folder to open it</div></div>
+  <div id="toast" hidden></div>
+
+  <script src="parser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
