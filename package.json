@@ -1,0 +1,101 @@
+{
+  "name": "backchat",
+  "productName": "Backchat",
+  "version": "1.0.0",
+  "description": "Browse exported WhatsApp chats like you're back in the app.",
+  "main": "main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/parser.test.js",
+    "dist:mac": "electron-builder --mac && node scripts/verify-clean.js",
+    "dist:win": "electron-builder --win && node scripts/verify-clean.js",
+    "dist:linux": "electron-builder --linux && node scripts/verify-clean.js",
+    "assets": "electron scripts/render-assets.js",
+    "verify": "node scripts/verify-clean.js"
+  },
+  "build": {
+    "appId": "net.backchat.viewer",
+    "productName": "Backchat",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "icon": "build/icon.png",
+      "extendInfo": {
+        "NSHumanReadableCopyright": "Copyright © 2026 Backchat"
+      }
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "Utility",
+      "maintainer": "Backchat",
+      "vendor": "Backchat",
+      "synopsis": "Browse exported WhatsApp chats offline"
+    },
+    "copyright": "Copyright © 2026 Backchat",
+    "dmg": {
+      "title": "Backchat",
+      "background": "build/background.png",
+      "iconSize": 110,
+      "window": {
+        "width": 660,
+        "height": 420
+      },
+      "contents": [
+        {
+          "x": 180,
+          "y": 215,
+          "type": "file"
+        },
+        {
+          "x": 480,
+          "y": 215,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
+    },
+    "afterPack": "scripts/after-pack.js"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "Backchat",
+  "homepage": "https://github.com/imsynapse/backchat"
+}
